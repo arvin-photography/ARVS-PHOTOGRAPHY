@@ -4,13 +4,5 @@
     "accent": "pictures."
   },
   "intro": "Short films, behind-the-scenes and timelapses. Press play — each one opens in OneDrive.",
-  "videos": [
-    {
-      "title": "New film",
-      "meta": "",
-      "duration": "",
-      "poster": "",
-      "link": ""
-    }
-  ]
+  "videos": []
 }
