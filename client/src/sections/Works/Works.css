@@ -52,16 +52,18 @@
 }
 
 /* sized from viewport height so the whole card always fits the pinned screen */
+/* Each frame takes its cover photo's shape: --r = width / height (from data/content.js),
+   --h = the image height it is sized by. 3:2 → 51vh wide, 4:5 → 32vh, as before. */
 .work {
   flex: 0 0 auto;
-  width: min(51vh, 44vw);
+  width: min(44vw, calc(var(--h, 34vh) * var(--r, 1.5)));
   display: grid;
   gap: 16px;
   margin-bottom: 9vh;
 }
 
+/* every other frame sits lower: the zig-zag of a film strip */
 .work:nth-child(even) {
-  width: min(32vh, 30vw);
   margin-bottom: 0;
 }
 
@@ -118,20 +120,17 @@
 
 .work-media {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: var(--r, 1.5);
   overflow: hidden;
   background: #000;
 }
 
-.work:nth-child(even) .work-media {
-  aspect-ratio: 4 / 5;
-}
-
+/* 12% wider than the frame: room for the sideways parallax drift with very little crop */
 .work-img {
   position: absolute;
   top: 0;
-  left: -15%;
-  width: 130%;
+  left: -6%;
+  width: 112%;
   height: 100%;
   max-width: none;
   object-fit: cover;
@@ -251,9 +250,6 @@
     width: 100%;
     margin-bottom: 0;
   }
-  .work:nth-child(even) .work-media {
-    aspect-ratio: 4 / 5;
-  }
   .work-img {
     top: -10%;
     left: 0;
@@ -300,15 +296,13 @@
   .works-track::-webkit-scrollbar {
     display: none;
   }
+  /* phones: a swipe carousel. Frames keep their photo's shape; tall ones are capped by
+     height so a portrait doesn't fill the whole screen */
   .work,
   .work:nth-child(even) {
-    flex: 0 0 min(80vw, 380px);
+    flex: 0 0 min(80vw, 380px, calc(52vh * var(--r, 0.8)));
     width: auto;
     scroll-snap-align: start;
-  }
-  .work .work-media,
-  .work:nth-child(even) .work-media {
-    aspect-ratio: 4 / 5;
   }
   .work-img {
     top: 0;

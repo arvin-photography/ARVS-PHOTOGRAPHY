@@ -92,11 +92,12 @@ export function liveViewMaterial() {
     ctx.fillStyle = '#0b0c0e';
     ctx.fillRect(0, 0, W, H);
     if (photo) {
-      // cover-fit the portrait into the 3:2 screen
+      // cover-fit the portrait into the 3:2 screen; a tall photo keeps its top (the face)
       const s = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
       const w = photo.naturalWidth * s;
       const h = photo.naturalHeight * s;
-      ctx.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+      const tall = photo.naturalWidth / photo.naturalHeight < 1.2;
+      ctx.drawImage(photo, (W - w) / 2, (H - h) * (tall ? 0.22 : 0.5), w, h);
     }
     drawHud(ctx);
     texture.needsUpdate = true;
@@ -108,6 +109,10 @@ export function liveViewMaterial() {
   img.onload = () => {
     photo = img;
     paint();
+  };
+  img.onerror = () => {
+    // web-sized copy not reachable: fall back to the original upload
+    if (img.getAttribute('src') !== profile.portraitOriginal) img.src = profile.portraitOriginal;
   };
   img.src = profile.portrait;
   // repaint once the mono font has loaded, so the HUD isn't drawn in a fallback face

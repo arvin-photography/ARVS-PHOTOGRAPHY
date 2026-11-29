@@ -109,7 +109,7 @@ export function EditableText({
 /* Shows a photo from the live site, a fresh upload, or (just published, not deployed yet)
    straight from the repository. */
 const remoteCache = new Map();
-export function SmartImg({ path, large, alt = '', className = '' }) {
+export function SmartImg({ path, large, alt = '', className = '', style, onLoad }) {
   const { resolveUpload, fetchImage } = useEditor();
   const pending = resolveUpload(path);
   const list = useMemo(() => (pending ? [pending] : imageCandidates(path, large)), [path, pending, large]);
@@ -139,11 +139,22 @@ export function SmartImg({ path, large, alt = '', className = '' }) {
       </span>
     );
   }
-  return <img className={className} src={remote || list[i]} alt={alt} onError={onError} draggable={false} decoding="async" />;
+  return (
+    <img
+      className={className}
+      src={remote || list[i]}
+      alt={alt}
+      style={style}
+      onError={onError}
+      onLoad={onLoad ? (e) => onLoad(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) : undefined}
+      draggable={false}
+      decoding="async"
+    />
+  );
 }
 
 /* A photo slot: hover → Replace, or drop a file from your computer onto it. */
-export function EditableImage({ path, onChange, onRemove, label = 'photo', large, ratio, compact, className = '', children }) {
+export function EditableImage({ path, onChange, onRemove, label = 'photo', large, ratio, compact, className = '', children, imgStyle, onImageLoad }) {
   const { addFiles, toast } = useEditor();
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
@@ -183,7 +194,7 @@ export function EditableImage({ path, onChange, onRemove, label = 'photo', large
       }}
     >
       {path ? (
-        <SmartImg path={path} large={large} alt={label} />
+        <SmartImg path={path} large={large} alt={label} style={imgStyle} onLoad={onImageLoad} />
       ) : (
         <button type="button" className="ed-photo-empty" onClick={() => input.current.click()}>
           <Icon name="image" />

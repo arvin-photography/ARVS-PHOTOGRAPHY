@@ -238,6 +238,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--ppos, 50% 50%);
   will-change: transform;
 }
 
@@ -369,7 +370,9 @@
 .print {
   position: relative;
   justify-self: center;
-  width: min(42vw, 660px);
+  /* the frame follows the photo's shape (--pr = width / height): a tall portrait gets a
+     tall frame, capped by the screen height so the whole print always fits */
+  width: min(42vw, 660px, calc(66vh * var(--pr, 1.5)));
   padding: 14px 14px 58px;
   transform-origin: 50% 50%;
   will-change: transform;
@@ -384,7 +387,7 @@
 
 .print-img {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: var(--pr, 1.5);
   overflow: hidden;
   background: #000;
 }
@@ -393,6 +396,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--ppos, 50% 50%);
 }
 
 .dev-caption {
@@ -505,17 +509,30 @@
     grid-template-columns: 1fr;
     align-content: center;
     gap: 5vh;
-    padding: 12vh 6vw 6vh;
+    /* top: clear of the chapter labels (top: 11vh + 22px, plus safe area) */
+    padding: calc(11vh + 52px + var(--sat, 0px)) 6vw 4vh;
   }
   .print {
-    width: min(84vw, 520px);
-    padding: 10px 10px 44px;
+    /* phones stack the print over the text: keep a tall print short enough for both */
+    width: min(84vw, 520px, calc(33vh * var(--pr, 1.5)));
+    padding: 10px 10px 14px;
   }
+  @media (max-height: 700px) {
+    .print {
+      width: min(84vw, 520px, calc(27vh * var(--pr, 1.5)));
+    }
+  }
+  /* in the flow (not pinned to the bottom edge), so a narrow tall print grows its white
+     border to fit a caption that wraps, instead of the caption running into the photo */
   .dev-caption {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    display: block;
+    margin: 10px 2px 0;
     font-size: 8.5px;
-    left: 12px;
-    right: 12px;
-    bottom: 15px;
+    line-height: 1.45;
   }
   .dev-name {
     font-size: 17vw;
@@ -758,6 +775,7 @@
 .vf-blur,
 .dev-neg {
   object-fit: cover;
+  object-position: var(--ppos, 50% 50%);
 }
 
 .vf-blur {
@@ -898,7 +916,7 @@
     padding: calc(10vh + var(--sat)) max(6vw, calc(var(--sar) + 16px)) 6vh max(6vw, calc(var(--sal) + 16px));
   }
   .print {
-    width: min(42vw, calc(56vh * 1.5));
+    width: min(42vw, calc(56vh * var(--pr, 1.5)));
     padding: 8px 8px 30px;
   }
   .dev-caption {

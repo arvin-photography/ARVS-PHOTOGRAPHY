@@ -1,6 +1,27 @@
+import { useEffect, useState } from 'react';
 import Icon from '../components/Icon';
 import { AddPhotos, EditableImage, EditableText, ItemTools, SecHead, pad, useDragSort } from '../components/Editable';
 import { moveItem, removeItem } from '../lib/store';
+import imageSizes from '../../src/data/image-sizes.json'; // photo shapes measured at build
+
+const frameRatio = (r) => Math.min(16 / 9, Math.max(2 / 3, r));
+
+/* The film frame around a project cover takes the photo's shape, like on the site:
+   known from the build's size list, and measured when a new photo loads. */
+function CoverFrame({ path, fallback, onChange, children }) {
+  const known = imageSizes[path];
+  const [measured, setMeasured] = useState(null);
+  useEffect(() => setMeasured(null), [path]);
+  const ratio = frameRatio(measured || (known ? known[0] / known[1] : fallback));
+  return (
+    // tall frames are drawn narrower so they read at a similar size to wide ones
+    <div className="ed-film" style={{ width: ratio < 1 ? `${Math.round(Math.max(55, ratio * 95))}%` : '100%' }}>
+      {children[0]}
+      <EditableImage path={path} onChange={onChange} label="cover photo" ratio={String(ratio)} onImageLoad={(w, h) => w && h && setMeasured(w / h)} />
+      {children[1]}
+    </div>
+  );
+}
 
 function Series({ base, project, set, update }) {
   const gallery = project.gallery || [];
@@ -79,15 +100,14 @@ export default function Work({ data, set, update }) {
                 removeLabel="Delete project"
                 confirmText={`Delete the project “${p.title}”? (You can still Undo before publishing.)`}
               />
-              <div className="ed-film">
+              <CoverFrame path={p.cover} fallback={i % 2 ? 4 / 5 : 3 / 2} onChange={(v) => set([...base, 'cover'], v)}>
                 <span className="ed-film-code">
                   ARV 400 <b>▸ {12 + i * 2}</b> {12 + i * 2}A
                 </span>
-                <EditableImage path={p.cover} onChange={(v) => set([...base, 'cover'], v)} label="cover photo" ratio={i % 2 ? '4 / 5' : '3 / 2'} />
                 <span className="ed-film-code is-bottom">
                   {p.year} ◂ {pad(i + 1)} — {String(p.category || '').toUpperCase()}
                 </span>
-              </div>
+              </CoverFrame>
               <div className="ed-work-info">
                 <span className="ed-work-no">{pad(i + 1)}</span>
                 <EditableText as="h3" {...f('title')} label="Project title" />

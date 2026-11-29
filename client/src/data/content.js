@@ -8,6 +8,7 @@ import projectsData from '../content/projects.json';
 import sheetData from '../content/contact-sheet.json';
 import servicesData from '../content/services.json';
 import videosData from '../content/videos.json';
+import imageSizes from './image-sizes.json'; // generated at build (scripts/prepare.mjs)
 
 const UPLOADS = '/images/uploads/';
 
@@ -24,10 +25,30 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+// A photo's shape (width / height), measured at build time for every photo, so frames on
+// the site can follow it instead of cropping. Extreme panoramas / tall strips are clamped.
+export const photoRatio = (src, fallback = 3 / 2) => {
+  const s = imageSizes[src];
+  return s && s[0] && s[1] ? s[0] / s[1] : fallback;
+};
+const frameRatio = (r) => Math.min(16 / 9, Math.max(2 / 3, r));
+
+// The print frame of the portrait follows the photo: "auto" (default) uses the photo's own
+// shape, so nothing is cut off; the owner can also force "landscape" (3:2) or
+// "portrait" (4:5) at /admin.
+const FRAME_SHAPES = { landscape: 3 / 2, portrait: 4 / 5 };
+const portraitPhotoRatio = photoRatio(profileData.portrait);
+const portraitRatio = FRAME_SHAPES[profileData.portraitShape] || frameRatio(portraitPhotoRatio);
+
 export const profile = {
   greeting: 'Hi, I’m',
   ...profileData,
   portrait: web(profileData.portrait),
+  portraitOriginal: profileData.portrait, // fallback if the web-sized copy can't load
+  portraitRatio,
+  // where tall photos get cropped (viewfinder, camera screen): keep the top, where faces are
+  portraitPosition: portraitPhotoRatio < 1.2 ? '50% 22%' : '50% 50%',
+  portraitTall: portraitPhotoRatio < 1.2,
   // blurred + negative versions for the viewfinder / "develop" effect, generated at build
   portraitBlur: '/images/gen/portrait-blur.webp',
   portraitNeg: '/images/gen/portrait-neg.webp',
@@ -40,7 +61,15 @@ export const profile = {
 export const projects = (projectsData.projects || []).map((p, i) => {
   const cover = web(p.cover);
   const gallery = (p.gallery || []).map(web);
-  return { ...p, id: `${i}-${slug(p.title)}`, year: String(p.year ?? ''), cover, gallery: gallery.length ? gallery : [cover] };
+  return {
+    ...p,
+    id: `${i}-${slug(p.title)}`,
+    year: String(p.year ?? ''),
+    cover,
+    // the film frame takes the cover photo's shape (wide photo → wide frame, tall → tall)
+    coverRatio: frameRatio(photoRatio(p.cover, i % 2 ? 4 / 5 : 3 / 2)),
+    gallery: gallery.length ? gallery : [cover],
+  };
 });
 
 // Section headings (editable at /admin). `accent` is the red italic part.

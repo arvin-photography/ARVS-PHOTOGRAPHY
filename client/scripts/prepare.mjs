@@ -9,7 +9,9 @@
  *  2. The portrait chosen in src/content/profile.json
  *       → public/images/gen/portrait-blur.webp   (viewfinder focus pull)
  *       → public/images/gen/portrait-neg.webp    (darkroom "develop" effect)
- *  3. The photographer's name → src/components/Footer/wordmark.js
+ *  3. Every photo's width × height → src/data/image-sizes.json
+ *       (so frames on the site take each photo's shape: portrait print, project covers)
+ *  4. The photographer's name → src/components/Footer/wordmark.js
  *       (real Instrument Serif outlines, so the footer can "write" it)
  *
  * Generated images are git-ignored: Vercel recreates them on every deploy.
@@ -28,6 +30,7 @@ const GEN = path.join(PUBLIC, 'images/gen');
 const GEN_THUMBS = path.join(PUBLIC, 'images/thumbs/gen');
 const PROFILE = path.join(ROOT, 'src/content/profile.json');
 const WORDMARK = path.join(ROOT, 'src/components/Footer/wordmark.js');
+const IMAGE_SIZES = path.join(ROOT, 'src/data/image-sizes.json'); // { '/images/x.webp': [w, h] }
 const FONTS = path.join(ROOT, 'scripts/fonts');
 
 const PHOTO = /\.(jpe?g|png|webp|avif|tiff?|gif)$/i;
@@ -115,7 +118,31 @@ async function portrait() {
   return `portrait effects from ${src}`;
 }
 
-/* ---------- 3. footer wordmark ---------- */
+/* ---------- 3. photo sizes ---------- */
+// Width × height of every photo (after camera rotation), so a frame on the site can take
+// the photo's own shape from the first paint instead of cropping a tall photo into a wide
+// frame (or the other way round). Reads only the file headers: fast.
+async function imageSizes() {
+  const sizes = {};
+  for (const [dir, url] of [[path.join(PUBLIC, 'images'), '/images/'], [UPLOADS, '/images/uploads/']]) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).sort()) {
+      if (!PHOTO.test(f) || PORTRAIT_FILES.has(f)) continue;
+      try {
+        const m = await sharp(path.join(dir, f)).metadata();
+        const turned = (m.orientation || 1) >= 5; // EXIF 5–8 = rotated 90°
+        sizes[url + f] = turned ? [m.height, m.width] : [m.width, m.height];
+      } catch {
+        /* unreadable file: the frame falls back to its default shape */
+      }
+    }
+  }
+  const out = `${JSON.stringify(sizes, null, 1)}\n`;
+  if (!existsSync(IMAGE_SIZES) || readFileSync(IMAGE_SIZES, 'utf8') !== out) writeFileSync(IMAGE_SIZES, out);
+  return `${Object.keys(sizes).length} photo sizes`;
+}
+
+/* ---------- 4. footer wordmark ---------- */
 const LETTER_SPACING = -0.04; // em, same as .big-mark in Footer.css
 
 function wordmark() {
@@ -157,7 +184,7 @@ function wordmark() {
 
 export async function prepare() {
   const t = Date.now();
-  const done = [await uploads(), await portrait(), wordmark()];
+  const done = [await uploads(), await portrait(), await imageSizes(), wordmark()];
   console.log(`[prepare] ${done.join(' · ')} (${Date.now() - t}ms)`);
 }
 

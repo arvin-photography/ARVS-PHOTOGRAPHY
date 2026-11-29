@@ -249,7 +249,14 @@ export default function Hero({ introPlay }) {
   }, []);
 
   return (
-    <section className="seq" ref={root} id="top">
+    <section
+      className="seq"
+      ref={root}
+      id="top"
+      // the print frame takes the portrait's shape (see data/content.js); tall photos are
+      // cropped from the top wherever a fixed frame (viewfinder) has to crop them
+      style={{ '--pr': profile.portraitRatio, '--ppos': profile.portraitPosition }}
+    >
       <h1 className="sr-only">
         {profile.brand} — {profile.name}, {profile.role}
       </h1>

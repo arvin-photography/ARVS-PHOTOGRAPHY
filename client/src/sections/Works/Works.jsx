@@ -56,8 +56,10 @@ export default function Works({ onOpen }) {
         // parallax + reveal per frame, tied to the horizontal motion
         q('.work').forEach((card) => {
           const image = card.querySelector('.work-img');
-          gsap.fromTo(image, { xPercent: -14 }, {
-            xPercent: 14,
+          // the photo is only 12% wider than its frame (see Works.css), so it can drift
+          // without the frame having to crop much of it
+          gsap.fromTo(image, { xPercent: -5 }, {
+            xPercent: 5,
             ease: 'none',
             scrollTrigger: { trigger: card, containerAnimation: scroller, start: 'left right', end: 'right left', scrub: true },
           });
@@ -156,6 +158,9 @@ export default function Works({ onOpen }) {
             <article
               className="work"
               key={p.id}
+              // frame = the cover photo's shape; wide frames are sized by a lower image
+              // height than tall ones, so both read as the same "weight" on the strip
+              style={{ '--r': p.coverRatio, '--h': p.coverRatio >= 1 ? '34vh' : '40vh' }}
               data-cursor="View series"
               onClick={() => onOpen({ title: p.title, images: p.gallery, blurb: p.blurb, index: 0 })}
             >

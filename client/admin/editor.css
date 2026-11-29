@@ -1311,10 +1311,6 @@ img {
   font-weight: 400;
 }
 
-.ed-work.is-alt .ed-film {
-  width: 78%;
-}
-
 .ed-work-info {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1840,9 +1836,6 @@ img {
   .ed-svc:focus-within > .ed-tools {
     transform: none;
   }
-  .ed-work.is-alt .ed-film {
-    width: 100%;
-  }
   .ed-form-mock {
     grid-template-columns: 1fr;
   }
@@ -2131,4 +2124,64 @@ img {
 
 .ed-reel-mode.is-on {
   color: var(--ok);
+}
+
+/* — portrait: print frame that follows the photo + "Frame shape" picker — */
+.ed-print-col {
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+}
+
+.ed-print-col .ed-print {
+  justify-self: center;
+}
+
+.ed-shape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(237, 231, 219, 0.04);
+  border: 1px solid var(--ed-line);
+}
+
+.ed-shape-label {
+  margin-right: 4px;
+  font: 400 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+
+.ed-shape-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--ed-line);
+  font: 600 13px/1 var(--sans);
+  color: var(--paper);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ed-shape-btn:hover {
+  background: rgba(237, 231, 219, 0.07);
+}
+
+.ed-shape-btn.is-on {
+  background: var(--ed-accent);
+  border-color: var(--ed-accent);
+  color: #fff;
+}
+
+.ed-shape-note {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ed-muted);
 }
