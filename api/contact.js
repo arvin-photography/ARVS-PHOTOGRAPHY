@@ -32,6 +32,22 @@ function limited(ip) {
   return recent.length > 5;
 }
 
+async function verifyHuman(secret, token, ip) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret, response: token, ...(ip !== 'unknown' ? { remoteip: ip } : {}) }),
+    });
+    const data = await r.json();
+    return data.success === true;
+  } catch (err) {
+    console.error('contact: turnstile check failed', err);
+    return false;
+  }
+}
+
 const send = (res, status, body) => {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
@@ -59,6 +75,15 @@ module.exports = async (req, res) => {
 
   const { clean, errors } = validate(body);
   if (Object.keys(errors).length) return send(res, 400, { ok: false, errors });
+
+  // Cloudflare Turnstile: the invisible human check from the form. Active once
+  // TURNSTILE_SECRET_KEY is set in Vercel (see DEPLOY.md); every enquiry then needs a
+  // valid, unused token, so bots can't post here directly.
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (secret) {
+    const human = await verifyHuman(secret, body.turnstile, ip);
+    if (!human) return send(res, 403, { ok: false, error: 'We couldn’t confirm you’re not a robot. Please reload the page and try again.' });
+  }
 
   const key = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;

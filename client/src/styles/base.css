@@ -317,3 +317,13 @@ html.lenis-stopped body {
     --gut: 16px;
   }
 }
+
+/* Cloudflare Turnstile spam check (contact forms): takes no space until Cloudflare
+   needs a click. Out of the layout rather than display:none, so the "load when the
+   form is near" observer can still see it. */
+.turnstile-box:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}

@@ -135,17 +135,19 @@ export function githubBackend(token) {
     async whoami() {
       const user = await call('/user');
       const noAccess = new EditorError(
-        `The GitHub account “${user.login}” can’t edit this website. Sign in with the account that owns it, or ask the owner to add you as a collaborator on ${REPO}.`,
+        `The GitHub account “${user.login}” can’t edit this website. Sign in with the account that owns it. (The site’s “Portfolio editor” GitHub App must also be installed on ${REPO}.)`,
         { status: 403, code: 'no-access' }
       );
       let info;
       try {
         info = await call(repo);
       } catch (e) {
+        // 404: the account can't see the repository, or the App isn't installed on it
         if (e.status === 404 || e.status === 403) throw noAccess;
         throw e;
       }
-      if (!info.permissions?.push) throw noAccess;
+      // GitHub refuses writes anyway; this only gives a clear message up front
+      if (info.permissions && !info.permissions.push) throw noAccess;
       return { login: user.login, name: user.name || user.login, avatar: user.avatar_url };
     },
     async load() {

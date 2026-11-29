@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { profile } from '../../data/content';
+import { turnstileWaitMessage, useTurnstile } from '../../lib/turnstile';
 
 /* The enquiry form shared by the designs (same rules + endpoint as the original's
    Contact section). The markup uses neutral "cf-" classes that each design styles. */
@@ -21,6 +22,7 @@ export default function ContactForm({ idPrefix = 'cf', sendLabel = 'Send enquiry
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', msg: '' });
   const [sentName, setSentName] = useState('');
+  const human = useTurnstile(); // invisible spam check (Cloudflare Turnstile)
 
   const set = (k) => (e) => {
     const value = e.target.value;
@@ -37,14 +39,19 @@ export default function ContactForm({ idPrefix = 'cf', sendLabel = 'Send enquiry
       root.current.querySelector(`[name="${Object.keys(found)[0]}"]`)?.focus();
       return;
     }
+    if (human.enabled && !human.token) {
+      setStatus({ state: 'error', msg: turnstileWaitMessage(human.failed) });
+      return;
+    }
     setStatus({ state: 'sending', msg: '' });
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, turnstile: human.token }),
       });
       const data = await res.json().catch(() => ({}));
+      human.reset(); // tokens are single-use
       if (!res.ok || !data.ok) {
         setErrors(data.errors || {});
         setStatus({ state: 'error', msg: data.error || 'Please check the highlighted fields.' });
@@ -56,6 +63,7 @@ export default function ContactForm({ idPrefix = 'cf', sendLabel = 'Send enquiry
       setStatus({ state: 'sent', msg: '' });
       onSent?.();
     } catch {
+      human.reset();
       setStatus({ state: 'error', msg: `Couldn’t reach the server. Please email ${profile.email} instead.` });
     }
   }
@@ -108,6 +116,7 @@ export default function ContactForm({ idPrefix = 'cf', sendLabel = 'Send enquiry
       </div>
       {/* honeypot: real people never fill this */}
       <input className="cf-hp" tabIndex={-1} autoComplete="off" value={form.company} onChange={set('company')} aria-hidden="true" />
+      <div className="turnstile-box" ref={human.box} />
       <div className="cf-foot">
         <p className={`cf-status is-${status.state}`} role="status" aria-live="polite">
           {status.msg || 'Replies within 48 hours · No spam, ever.'}

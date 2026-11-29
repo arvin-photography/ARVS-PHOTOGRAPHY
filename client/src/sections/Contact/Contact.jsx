@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profile } from '../../data/content';
+import { turnstileWaitMessage, useTurnstile } from '../../lib/turnstile';
 import { shutter } from '../../lib/fx';
 import './Contact.css';
 
@@ -26,6 +27,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', msg: '' });
   const [sentName, setSentName] = useState('');
+  const human = useTurnstile(); // invisible spam check (Cloudflare Turnstile)
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -65,14 +67,19 @@ export default function Contact() {
       root.current.querySelector(`[name="${Object.keys(found)[0]}"]`)?.focus();
       return;
     }
+    if (human.enabled && !human.token) {
+      setStatus({ state: 'error', msg: turnstileWaitMessage(human.failed) });
+      return;
+    }
     setStatus({ state: 'sending', msg: '' });
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, turnstile: human.token }),
       });
       const data = await res.json().catch(() => ({}));
+      human.reset(); // tokens are single-use
       if (!res.ok || !data.ok) {
         setErrors(data.errors || {});
         setStatus({ state: 'error', msg: data.error || 'Please check the highlighted fields.' });
@@ -84,6 +91,7 @@ export default function Contact() {
       setErrors({});
       setStatus({ state: 'sent', msg: '' });
     } catch {
+      human.reset();
       setStatus({ state: 'error', msg: `Couldn’t reach the server. Please email ${profile.email} instead.` });
     }
   }
@@ -161,6 +169,7 @@ export default function Contact() {
             {/* honeypot */}
             <input className="hp" tabIndex={-1} autoComplete="off" value={form.company} onChange={set('company')} aria-hidden="true" />
 
+            <div className="turnstile-box" ref={human.box} />
             <div className="cform-foot">
               <p className={`form-status ${status.state}`} role="status" aria-live="polite">
                 {status.msg || 'Replies within 48 hours · No spam, ever.'}

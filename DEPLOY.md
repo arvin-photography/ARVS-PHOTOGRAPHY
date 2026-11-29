@@ -36,30 +36,37 @@ At this point the site works. **/admin** and the **contact form** don't work yet
 
 > **Plan note:** Vercel's free **Hobby** plan is for personal, non-commercial projects. If the portfolio is used to sell commissions, Vercel's terms may require the **Pro** plan.
 
-## 3. Let the owner sign in to /admin (GitHub login)
+## 3. Let the owner sign in to /admin (GitHub App)
 
-1. Open **https://github.com/settings/developers → OAuth Apps → New OAuth App**.
-   (This must be done on the GitHub account that owns the repository.)
+The editor signs in through a **GitHub App** that is installed on this one repository only, with permission to change its files and nothing else. Sign-ins expire after 8 hours; the editor then asks to sign in again and keeps unpublished changes.
+
+1. Signed in to GitHub as the account that owns the repository, open **https://github.com/settings/apps → New GitHub App**.
 2. Fill in:
-   - **Application name:** `Portfolio admin`
+   - **GitHub App name:** something unique, e.g. `arvs-portfolio-editor`
    - **Homepage URL:** `https://YOUR-SITE`
-   - **Authorization callback URL:** `https://YOUR-SITE/api/callback`
-3. Click **Register application**. Then:
-   - Copy the **Client ID**.
-   - Click **Generate a new client secret** and copy the secret. GitHub shows it only once.
-4. In **Vercel → your project → Settings → Environment Variables**, add:
+   - **Callback URL:** `https://YOUR-SITE/api/callback`
+   - **Expire user authorization tokens:** leave **ticked**
+   - **Request user authorization (OAuth) during installation:** leave unticked
+   - **Webhook → Active:** **untick** (not needed)
+   - **Repository permissions → Contents:** **Read and write** (Metadata: Read-only is added automatically). Leave everything else as **No access**.
+   - **Where can this GitHub App be installed?** **Only on this account**
+3. Click **Create GitHub App**. On the app's page:
+   - Copy the **Client ID** (not the App ID).
+   - Click **Generate a new client secret** and copy it. GitHub shows it only once.
+   - You don't need a private key.
+4. In the app's left menu, choose **Install App → Install**, pick **Only select repositories → ARVS-PHOTOGRAPHY**, and click **Install**.
+5. In **Vercel → your project → Environment Variables**, set (replace the old values if they exist):
 
    | Name | Value |
    | --- | --- |
-   | `OAUTH_GITHUB_CLIENT_ID` | the Client ID |
-   | `OAUTH_GITHUB_CLIENT_SECRET` | the client secret |
+   | `OAUTH_GITHUB_CLIENT_ID` | the GitHub App's Client ID |
+   | `OAUTH_GITHUB_CLIENT_SECRET` | the GitHub App's client secret |
 
-5. Go to **Deployments**, open the **⋯** menu on the latest deployment and choose **Redeploy**.
-   Environment variables only take effect after a redeploy.
+6. Redeploy (Deployments → **⋯** → **Redeploy**). Environment variables only take effect after a redeploy.
 
-**Who can edit:** anyone whose GitHub account can push to the repository.
+**Who can edit:** an account must be able to push to the repository *and* the app must be installed on it.
 - If the owner is you, you're done.
-- Otherwise, the owner creates a free GitHub account. You add them under **GitHub → the repository → Settings → Collaborators → Add people**, and they accept the email invite.
+- To let someone else edit, add their GitHub account under **the repository → Settings → Collaborators → Add people**.
 
 ## 4. Make the contact form email the owner
 
@@ -74,7 +81,23 @@ Vercel can't save files, so the form sends each enquiry by email through **Resen
    | `RESEND_API_KEY` | the key (starts with `re_`) |
    | `CONTACT_TO_EMAIL` | the email you signed up to Resend with |
 
-4. **Redeploy** again, as in step 3.5.
+4. **Redeploy** again, as in step 3.6.
+
+### Spam check (Cloudflare Turnstile, free)
+
+The form has an invisible "are you human?" check: real visitors normally see nothing, bots are rejected.
+
+1. Sign up at **https://dash.cloudflare.com/sign-up** (free) and open **Turnstile → Add widget**.
+2. **Widget name:** `Portfolio contact form` · **Hostnames:** add `YOUR-SITE` (e.g. `arvs-photography.vercel.app`) · **Widget mode:** **Invisible**. Click **Create**.
+3. Copy the **Site Key** and the **Secret Key**.
+4. In **Vercel → Environment Variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `VITE_TURNSTILE_SITE_KEY` | the Site Key (public; it's built into the page) |
+   | `TURNSTILE_SECRET_KEY` | the Secret Key (type **Secret**) |
+
+5. Redeploy. Until both are set the form works without the check.
 
 Until you add your own domain in Resend, it only delivers to the email you signed up with, which is all this form needs. Enquiries arrive from `onboarding@resend.dev`, and pressing **Reply** answers the visitor directly.
 
@@ -124,7 +147,7 @@ If you've verified your own domain in Resend, you can also set `CONTACT_FROM_EMA
 ## Optional: your own domain
 
 1. In **Vercel → Settings → Domains**, add the domain and follow the DNS instructions.
-2. Then go back to the **GitHub OAuth App** from step 3 and change both URLs to the new domain.
+2. Then update the **GitHub App** from step 3 (Homepage URL and Callback URL) and the **Turnstile widget's Hostnames** to the new domain.
    Otherwise /admin login only works on the old `.vercel.app` address.
 
 ## Editing on your own computer (no GitHub login)
@@ -141,7 +164,9 @@ Open **http://localhost:5173/admin/**. It works the same as online, but **Save**
 | Problem | Fix |
 | --- | --- |
 | /admin login says "GitHub login is not set up yet" | Step 3.4: the env vars are missing, or you didn't redeploy. |
-| GitHub says "redirect_uri is not associated with this application" | The OAuth App's callback URL must be exactly `https://YOUR-SITE/api/callback`, using the address you're actually opening. |
+| GitHub says "redirect_uri is not associated with this application" | The GitHub App's Callback URL must be exactly `https://YOUR-SITE/api/callback`, using the address you're actually opening. |
+| Editor says the account "can't edit this website" | The app isn't installed on the repository (step 3.4), or the account can't push to it. |
+| Contact form says "couldn't confirm you're not a robot" | The Turnstile widget's Hostnames don't include the site's address, or the two keys don't belong to the same widget. |
 | Editor says the GitHub account "can't edit this website" | The signed-in account doesn't have write access to the repository (step 3, "Who can edit"). Click your picture at the top right to sign out, then sign in with the owner's account. |
 | "Your browser blocked the sign-in window" | Allow pop-ups for the site (icon at the right of the address bar), then click Sign in again. |
 | Contact form says "The form is not connected yet" | Step 4: `RESEND_API_KEY` / `CONTACT_TO_EMAIL` are missing, or you didn't redeploy. |
