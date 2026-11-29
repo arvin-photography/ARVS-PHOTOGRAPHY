@@ -5,33 +5,13 @@ import { IS_LOCAL } from './lib/config';
 import { githubBackend, localBackend, signInWithGitHub, storeToken, storedToken } from './lib/backend';
 import { prepareUpload } from './lib/images';
 import { SECTION_SLICES, getIn, initialState, problems, reducer, setIn, toJson } from './lib/store';
-import Design from './sections/Design';
-import Opening from './sections/Opening';
-import Portrait from './sections/Portrait';
-import About from './sections/About';
-import Work from './sections/Work';
-import Films from './sections/Films';
-import Sheet from './sections/Sheet';
-import Services from './sections/Services';
-import Contact from './sections/Contact';
+import { FACE_NAMES, tabFor, tabsFor } from './faces/tabs';
+import './faces/faces.css';
 
-const SECTIONS = [
-  { id: 'design', n: '00', title: 'Design', desc: 'Choose your site’s look', Comp: Design, tip: 'Four designs for the same content. Switch any time: your words and photos carry over.' },
-  { id: 'opening', n: '01', title: 'Opening', desc: 'Studio name and tagline', Comp: Opening, tip: 'The first screen visitors see: your studio name over the 3D camera. The red scroll badge invites them to scroll.' },
-  { id: 'portrait', n: '02', title: 'Portrait', desc: 'Your photo, name and intro', Comp: Portrait, tip: 'After the camera “takes the shot”, this print of you develops on screen.' },
-  { id: 'about', n: '03', title: 'About', desc: 'Your story, numbers, kit', Comp: About, tip: 'Your statement, the big numbers, the photo and what is in your bag.' },
-  { id: 'work', n: '04', title: 'Selected work', desc: 'Heading, projects, photos', Comp: Work, tip: 'The heading, then each film frame is a project. Its series photos open when a visitor clicks it.' },
-  { id: 'films', n: '05', title: 'Films', desc: 'Videos (YouTube links)', Comp: Films, tip: 'Each card looks like a video player on the site. Paste a YouTube link and the video plays right on your site.' },
-  { id: 'sheet', n: '06', title: 'Contact sheet', desc: 'Heading and photo grid', Comp: Sheet, tip: 'The heading and a grid of single frames. Drag to reorder, or drop several photos on “Add photos”.' },
-  { id: 'services', n: '07', title: 'Services', desc: 'What you offer', Comp: Services, tip: 'The scrolling words and the list of services, each with a photo shown on hover.' },
-  { id: 'contact', n: '08', title: 'Contact & footer', desc: 'Availability, email, links', Comp: Contact, tip: 'How people reach you. The contact form itself is automatic.' },
-];
 const KEYS = ['profile', 'projects', 'videos', 'sheet', 'services'];
 
-const initialSection = () => {
-  const id = window.location.hash.replace('#', '');
-  return SECTIONS.some((s) => s.id === id) ? id : 'opening';
-};
+// the tab named in the address (#work …); checked against the design's tabs once loaded
+const initialSection = () => window.location.hash.replace('#', '') || 'opening';
 
 export default function App() {
   const [phase, setPhase] = useState('boot'); // boot | signin | loading | ready | error
@@ -131,9 +111,14 @@ export default function App() {
     [state.data, state.saved]
   );
   const dirty = changedKeys.length > 0;
+  // the design in use decides which tabs there are and how each one looks
+  const face = state.data?.profile?.face || 'original';
+  const savedFace = state.saved?.profile?.face || 'original';
+  const SECTIONS = useMemo(() => tabsFor(face), [face]);
+  const sliceOf = (tab, d) => tab.covers.map((c) => SECTION_SLICES[c](d));
   const dirtySections = useMemo(
-    () => (state.data ? SECTIONS.filter((s) => toJson(SECTION_SLICES[s.id](state.data)) !== toJson(SECTION_SLICES[s.id](state.saved))).map((s) => s.id) : []),
-    [state.data, state.saved]
+    () => (state.data ? SECTIONS.filter((s) => toJson(sliceOf(s, state.data)) !== toJson(sliceOf(s, state.saved))).map((s) => s.id) : []),
+    [state.data, state.saved, SECTIONS]
   );
 
   useEffect(() => {
@@ -192,7 +177,7 @@ export default function App() {
     const saved = stateRef.current.saved;
     const issues = problems(data);
     if (issues.length) {
-      go(issues[0].section);
+      go(tabFor(SECTIONS, issues[0].section).id);
       toast(`Before publishing: ${issues[0].msg}${issues.length > 1 ? ` (and ${issues.length - 1} more)` : ''}`, 'error');
       return;
     }
@@ -201,7 +186,7 @@ export default function App() {
     if (!Object.keys(changed).length) return;
     const text = Object.values(changed).join('');
     const newUploads = [...uploads.current.values()].filter((u) => text.includes(u.path));
-    const names = SECTIONS.filter((s) => toJson(SECTION_SLICES[s.id](data)) !== toJson(SECTION_SLICES[s.id](saved))).map((s) => s.title);
+    const names = SECTIONS.filter((s) => toJson(sliceOf(s, data)) !== toJson(sliceOf(s, saved))).map((s) => s.title);
 
     setPublishing(true);
     try {
@@ -278,7 +263,8 @@ export default function App() {
     );
   }
 
-  const current = SECTIONS.find((s) => s.id === section);
+  // a tab from another design (e.g. #portrait while Gallery is in use) opens the tab that edits it
+  const current = tabFor(SECTIONS, section);
   const Comp = current.Comp;
   const expired = backend?.expired;
 
@@ -342,9 +328,14 @@ export default function App() {
         </header>
 
         <nav className="ed-side" aria-label="Sections">
-          <p className="ed-side-title">Sections of your site</p>
+          <button type="button" className="ed-face-badge" onClick={() => go('design')} title="Change the design">
+            <span>Design in use</span>
+            <strong>{FACE_NAMES[face]}</strong>
+            {face !== savedFace && <em>not published yet</em>}
+          </button>
+          <p className="ed-side-title">Sections of the {FACE_NAMES[face]} design</p>
           {SECTIONS.map((s) => (
-            <button type="button" key={s.id} className={`ed-side-item${s.id === section ? ' is-active' : ''}`} onClick={() => go(s.id)} aria-current={s.id === section ? 'page' : undefined}>
+            <button type="button" key={s.id} className={`ed-side-item${s.id === current.id ? ' is-active' : ''}`} onClick={() => go(s.id)} aria-current={s.id === current.id ? 'page' : undefined}>
               <span className="ed-side-n">{s.n}</span>
               <span className="ed-side-text">
                 <strong>{s.title}</strong>
@@ -371,12 +362,15 @@ export default function App() {
         <main className="ed-main" ref={main}>
           <div className="ed-main-head">
             <div>
-              <span className="ed-main-n">{current.n}</span>
+              <span className="ed-main-n">
+                {current.n}
+                {current.id !== 'design' && <span className="ed-main-face"> · {FACE_NAMES[face]} design</span>}
+              </span>
               <h1>{current.title}</h1>
               <p>{current.tip}</p>
             </div>
           </div>
-          <div className="ed-canvas" key={section}>
+          <div className="ed-canvas" key={`${face}-${current.id}`} data-face={face}>
             <Comp data={state.data} set={set} update={update} />
           </div>
           <div className="ed-pager">

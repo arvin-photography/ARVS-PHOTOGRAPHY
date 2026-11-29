@@ -3,16 +3,16 @@ import { EditableImage, EditableText, ItemTools, SecHead, pad } from '../compone
 import { moveItem, removeItem } from '../lib/store';
 
 // "onedrive.live.com/…" → "https://onedrive.live.com/…"
-const normalizeLink = (v) => (!v || /^https?:\/\//i.test(v) ? v : `https://${v}`);
+export const normalizeLink = (v) => (!v || /^https?:\/\//i.test(v) ? v : `https://${v}`);
 
 // same rules as the site (client/src/data/content.js)
-const youtubeId = (link = '') => {
+export const youtubeId = (link = '') => {
   const m = link.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/i);
   return m ? m[1] : '';
 };
-const playsOnSite = (link = '') => Boolean(youtubeId(link)) || /vimeo\.com\/(?:video\/)?\d+/i.test(link);
+export const playsOnSite = (link = '') => Boolean(youtubeId(link)) || /vimeo\.com\/(?:video\/)?\d+/i.test(link);
 
-const sourceOf = (link) => {
+export const sourceOf = (link) => {
   if (!link) return '';
   if (/onedrive|1drv\.ms|sharepoint\.com/i.test(link)) return 'OneDrive';
   if (/youtube\.com|youtu\.be/i.test(link)) return 'YouTube';
