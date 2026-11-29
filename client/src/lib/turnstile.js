@@ -39,6 +39,13 @@ export function useTurnstile() {
   const id = useRef(null);
   const [token, setToken] = useState('');
   const [failed, setFailed] = useState(false);
+  const tokenRef = useRef('');
+  const waiters = useRef([]); // sends waiting for the check to finish
+  const settle = (t, err) => {
+    tokenRef.current = t;
+    setToken(t);
+    waiters.current.splice(0).forEach((w) => (err ? w.reject(err) : w.resolve(t)));
+  };
 
   useEffect(() => {
     const el = node;
@@ -54,17 +61,21 @@ export function useTurnstile() {
             theme: getTheme() === 'light' ? 'light' : 'dark',
             appearance: 'interaction-only',
             callback: (t) => {
-              setToken(t);
               setFailed(false);
+              settle(t);
             },
-            'expired-callback': () => setToken(''),
+            'expired-callback': () => settle(''),
             'error-callback': () => {
-              setToken('');
               setFailed(true);
+              settle('', new Error('turnstile'));
             },
           });
         })
-        .catch(() => !gone && setFailed(true));
+        .catch(() => {
+          if (gone) return;
+          setFailed(true);
+          settle('', new Error('turnstile'));
+        });
 
     // load when the form is within ~one screen of being visible
     const io = new IntersectionObserver(
@@ -82,19 +93,45 @@ export function useTurnstile() {
       io.disconnect();
       if (id.current != null) window.turnstile?.remove(id.current);
       id.current = null;
+      tokenRef.current = '';
       setToken('');
     };
   }, [node]);
 
   // tokens are single-use: get a fresh one after every send attempt
   const reset = () => {
+    tokenRef.current = '';
     setToken('');
     if (id.current != null) window.turnstile?.reset(id.current);
   };
 
-  return { box, token, reset, enabled: Boolean(SITE_KEY), failed };
+  /* One press of Send: resolves with the token as soon as the check is done (usually
+     already), so the form sends by itself. Rejects if the check fails or takes too long
+     (e.g. a checkbox appeared that the visitor hasn't ticked yet). */
+  const waitForToken = (ms = 30000) => {
+    if (!SITE_KEY) return Promise.resolve('');
+    if (tokenRef.current) return Promise.resolve(tokenRef.current);
+    if (failed && id.current != null) {
+      setFailed(false);
+      window.turnstile?.reset(id.current); // try again
+    }
+    return new Promise((resolve, reject) => {
+      const w = { resolve, reject };
+      waiters.current.push(w);
+      setTimeout(() => {
+        const i = waiters.current.indexOf(w);
+        if (i >= 0) {
+          waiters.current.splice(i, 1);
+          reject(new Error('timeout'));
+        }
+      }, ms);
+    });
+  };
+
+  return { box, token, reset, waitForToken, enabled: Boolean(SITE_KEY), failed };
 }
 
-// what to tell the visitor if they press Send before the check has finished
-export const turnstileWaitMessage = (failed) =>
-  failed ? 'The spam check couldn’t load. Please reload the page, or email instead.' : 'One moment: checking you’re not a robot… then press Send again.';
+export const TURNSTILE_CHECKING = 'Checking you’re not a robot…';
+// shown if the check fails or a checkbox is waiting to be ticked
+export const turnstileFailMessage = (email) =>
+  `We couldn’t confirm you’re not a robot. If a checkbox appeared above, tick it and press Send again${email ? `, or email ${email}` : ''}.`;

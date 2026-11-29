@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { profile } from '../../data/content';
-import { turnstileWaitMessage, useTurnstile } from '../../lib/turnstile';
+import { TURNSTILE_CHECKING, turnstileFailMessage, useTurnstile } from '../../lib/turnstile';
 
 /* The enquiry form shared by the designs (same rules + endpoint as the original's
    Contact section). The markup uses neutral "cf-" classes that each design styles. */
@@ -39,16 +39,23 @@ export default function ContactForm({ idPrefix = 'cf', sendLabel = 'Send enquiry
       root.current.querySelector(`[name="${Object.keys(found)[0]}"]`)?.focus();
       return;
     }
-    if (human.enabled && !human.token) {
-      setStatus({ state: 'error', msg: turnstileWaitMessage(human.failed) });
-      return;
+    // one press is enough: wait for the invisible spam check if it isn't done yet
+    let turnstile = '';
+    if (human.enabled) {
+      setStatus({ state: 'sending', msg: TURNSTILE_CHECKING });
+      try {
+        turnstile = await human.waitForToken();
+      } catch {
+        setStatus({ state: 'error', msg: turnstileFailMessage(profile.email) });
+        return;
+      }
     }
     setStatus({ state: 'sending', msg: '' });
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, turnstile: human.token }),
+        body: JSON.stringify({ ...form, turnstile }),
       });
       const data = await res.json().catch(() => ({}));
       human.reset(); // tokens are single-use

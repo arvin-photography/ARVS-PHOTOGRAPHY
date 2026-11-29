@@ -88,7 +88,7 @@ Vercel can't save files, so the form sends each enquiry by email through **Resen
 The form has an invisible "are you human?" check: real visitors normally see nothing, bots are rejected.
 
 1. Sign up at **https://dash.cloudflare.com/sign-up** (free) and open **Turnstile → Add widget**.
-2. **Widget name:** `Portfolio contact form` · **Hostnames:** add `YOUR-SITE` (e.g. `arvs-photography.vercel.app`) · **Widget mode:** **Invisible**. Click **Create**.
+2. **Widget name:** `Portfolio contact form` · **Hostnames:** add `YOUR-SITE` (e.g. `arvs-photography.vercel.app`) · **Widget mode:** **Managed**. Click **Create**. (The site shows it only when needed: most visitors see nothing; if Cloudflare is unsure, a small “Verify you are human” checkbox appears in the form. “Invisible” mode has no way to ask, so unsure visitors would simply be blocked.)
 3. Copy the **Site Key** and the **Secret Key**.
 4. In **Vercel → Environment Variables**, add:
 
