@@ -104,6 +104,7 @@ If you've verified your own domain in Resend, you can also set `CONTACT_FROM_EMA
 
 | Section | What it changes on the site |
 | --- | --- |
+| **Design** | The whole look of the site. Four designs for the same content: **Original** (3D camera, the default), **Gallery** (simple and fast, no 3D), **Cinema** (film-style scenes and credits) and **Light Table** (draggable prints on a desk). **Preview** opens a design on the live site; **Use this design** + Publish switches the site. Your words and photos carry over. |
 | **Opening** | Studio name (big title, menu, browser tab) and tagline |
 | **Portrait** | Your portrait, its caption, the greeting ("Hi, I'm"), your name and intro |
 | **About** | Statement, the big numbers, the About photo, "In the bag" |

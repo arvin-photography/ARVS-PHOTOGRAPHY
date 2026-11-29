@@ -63,6 +63,8 @@ npm start             # Express serves the site + API on http://localhost:8787 (
 │       │   ├── CameraRig.jsx          scroll-driven camera that reads the shared `rig` state
 │       │   └── mergeStaticMeshes.js   merges static parts into few draw calls
 │       ├── lib/                       shared logic: scroll (Lenis), rig, fx (shutter/flash), sound, support
+│       ├── faces/                     the site's designs: index.js (which one loads) + gallery/, cinema/, lighttable/, shared/
+│       │                              ("original" is App.jsx; the owner picks one at /admin → Design; ?face=<id> previews)
 │       ├── content/*.json             ALL copy, projects, photos, name & brand (edited at /admin)
 │       ├── data/content.js            shapes content/*.json for the components
 │       └── styles/                    base.css (tokens, reset, shared helpers) · effects.css

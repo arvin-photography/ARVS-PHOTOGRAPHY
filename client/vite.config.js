@@ -32,7 +32,10 @@ function prepareContent() {
     transformIndexHtml(html) {
       const p = JSON.parse(readFileSync(PROFILE, 'utf8'));
       const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-      return html.replaceAll('%BRAND%', esc(p.brand)).replaceAll('%NAME%', esc(p.name)).replaceAll('%ROLE%', esc(p.role));
+      let out = html.replaceAll('%BRAND%', esc(p.brand)).replaceAll('%NAME%', esc(p.name)).replaceAll('%ROLE%', esc(p.role));
+      // only the original design shows the 3D camera: don't preload its model for the others
+      if (p.face && p.face !== 'original') out = out.replace(/\s*<link rel="preload" href="\/models\/[^"]+"[^>]*>/, '');
+      return out;
     },
   };
 }
@@ -60,9 +63,16 @@ export default defineConfig({
         admin: path.resolve(__dirname, 'admin/index.html'),
       },
       output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          motion: ['gsap', 'lenis'],
+        // by package: React gets its own chunk, so the designs without the 3D camera
+        // (everything but "original") never download three.js
+        manualChunks(id) {
+          // Vite's own small loader helpers: keep them out of the three.js chunk
+          if (/preload-helper|commonjsHelpers/.test(id)) return 'helpers';
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
+          if (/[\\/]node_modules[\\/](three|@react-three|three-stdlib|troika-[^\\/]*|maath|meshline|camera-controls|@monogrid|stats-gl|detect-gpu)[\\/]/.test(id)) return 'three';
+          if (/[\\/]node_modules[\\/](gsap|lenis)[\\/]/.test(id)) return 'motion';
+          return undefined;
         },
       },
     },

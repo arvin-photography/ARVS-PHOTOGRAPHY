@@ -1,0 +1,200 @@
+/* Base styles for pieces the alternative designs share (the enquiry form). Each design
+   restyles them inside its own root class. Colours come from the theme tokens. */
+
+/* base.css gives <body> overflow-x: hidden, which makes the body its own scroll box and
+   silently breaks position: sticky (sticky header, pinned scenes / stack). `clip` stops
+   sideways scrolling the same way without that side effect. Original keeps its setting. */
+:root:not([data-face='original']) body {
+  overflow-x: clip;
+}
+
+.cf {
+  display: grid;
+  gap: 22px;
+}
+
+.cf-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.cf-field {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.cf-field label,
+.cf-field legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cf-field input,
+.cf-field textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(var(--fg-rgb), 0.04);
+  color: var(--paper);
+  font: inherit;
+  font-size: 16px; /* 16px: iOS doesn't zoom in on focus */
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.cf-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.cf-field input::placeholder,
+.cf-field textarea::placeholder {
+  color: rgba(var(--fg-rgb), 0.35);
+}
+
+.cf-field input:focus,
+.cf-field textarea:focus {
+  outline: none;
+  border-color: var(--paper);
+  background: rgba(var(--fg-rgb), 0.07);
+}
+
+.cf-field.has-err input,
+.cf-field.has-err textarea {
+  border-color: var(--red);
+}
+
+.cf-field small {
+  font-size: 13px;
+  color: var(--red);
+}
+
+.cf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cf-chip {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cf-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cf-chip.is-on {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+
+.cf-chip:focus-within {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.cf-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.cf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cf-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cf-status.is-error {
+  color: var(--red);
+}
+
+.cf-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 0.4s var(--ease), background 0.3s, color 0.3s;
+}
+
+.cf-send:hover:not(:disabled) {
+  background: var(--red);
+  color: #fff;
+}
+
+.cf-send:disabled {
+  opacity: 0.6;
+}
+
+.cf-sent {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.cf-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-size: 20px;
+}
+
+.cf-sent h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.cf-sent p {
+  color: var(--muted);
+}
+
+.cf-again {
+  margin-top: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .cf-row {
+    grid-template-columns: 1fr;
+  }
+}

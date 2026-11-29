@@ -5,6 +5,7 @@ import { IS_LOCAL } from './lib/config';
 import { githubBackend, localBackend, signInWithGitHub, storeToken, storedToken } from './lib/backend';
 import { prepareUpload } from './lib/images';
 import { SECTION_SLICES, getIn, initialState, problems, reducer, setIn, toJson } from './lib/store';
+import Design from './sections/Design';
 import Opening from './sections/Opening';
 import Portrait from './sections/Portrait';
 import About from './sections/About';
@@ -15,6 +16,7 @@ import Services from './sections/Services';
 import Contact from './sections/Contact';
 
 const SECTIONS = [
+  { id: 'design', n: '00', title: 'Design', desc: 'Choose your site’s look', Comp: Design, tip: 'Four designs for the same content. Switch any time: your words and photos carry over.' },
   { id: 'opening', n: '01', title: 'Opening', desc: 'Studio name and tagline', Comp: Opening, tip: 'The first screen visitors see: your studio name over the 3D camera. The red scroll badge invites them to scroll.' },
   { id: 'portrait', n: '02', title: 'Portrait', desc: 'Your photo, name and intro', Comp: Portrait, tip: 'After the camera “takes the shot”, this print of you develops on screen.' },
   { id: 'about', n: '03', title: 'About', desc: 'Your story, numbers, kit', Comp: About, tip: 'Your statement, the big numbers, the photo and what is in your bag.' },

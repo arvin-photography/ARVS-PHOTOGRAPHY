@@ -10,6 +10,9 @@ import servicesData from '../content/services.json';
 import videosData from '../content/videos.json';
 import imageSizes from './image-sizes.json'; // generated at build (scripts/prepare.mjs)
 
+// The site's design ("face"), chosen by the owner at /admin → Design. See src/faces/index.js.
+export const siteFace = profileData.face || 'original';
+
 const UPLOADS = '/images/uploads/';
 
 // Photos uploaded at /admin land in /images/uploads/ at any size and format. The build

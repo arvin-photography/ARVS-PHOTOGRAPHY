@@ -78,7 +78,7 @@ function Player({ v, i, onPlay }) {
 
 /* The cinema viewer: YouTube / Vimeo playing on the site, over a dark backdrop. The
    player only loads (and only sets any cookies) once the visitor presses play. */
-function Viewer({ video, onClose }) {
+export function Viewer({ video, onClose }) {
   const root = useRef();
   const closeBtn = useRef();
   const closing = useRef(false);

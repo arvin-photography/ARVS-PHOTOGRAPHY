@@ -53,6 +53,7 @@ const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj?.[k]]));
 
 // What each sidebar section edits (used for "unpublished changes" dots).
 export const SECTION_SLICES = {
+  design: (d) => pick(d.profile, ['face']),
   opening: (d) => pick(d.profile, ['brand', 'brandShort', 'role']),
   portrait: (d) => pick(d.profile, ['portrait', 'portraitShape', 'portraitCaption', 'greeting', 'name', 'lede']),
   about: (d) => pick(d.profile, ['statement', 'since', 'stats', 'aboutImage', 'aboutImageAlt', 'kit']),
