@@ -96,7 +96,7 @@ html.cursor-hidden .cursor {
   height: 104px;
   margin: -52px 0 0 -52px;
   mix-blend-mode: normal;
-  background: rgba(10, 10, 9, 0.85);
+  background: rgba(var(--bg-rgb), 0.85);
   border-radius: 50%;
 }
 

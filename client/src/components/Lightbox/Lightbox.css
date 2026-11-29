@@ -124,7 +124,7 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(237, 231, 219, 0.4);
+  color: rgba(var(--fg-rgb), 0.4);
 }
 
 .lb-hint .k {

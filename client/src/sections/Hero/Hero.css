@@ -595,7 +595,7 @@
   padding: 11px 18px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(10, 10, 9, 0.75);
+  background: rgba(var(--bg-rgb), 0.75);
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
@@ -607,7 +607,7 @@
 
 .seq-skip:hover {
   border-color: var(--paper);
-  background: rgba(237, 231, 219, 0.1);
+  background: rgba(var(--fg-rgb), 0.1);
 }
 
 .chapters {

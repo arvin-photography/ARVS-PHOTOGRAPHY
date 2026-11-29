@@ -10,8 +10,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 22px var(--gut);
-  --nav-fg: #ede7db;
-  --nav-cta-fg: #0a0a09;
+  --nav-fg: var(--paper);
+  --nav-cta-fg: var(--ink);
   color: var(--nav-fg);
   transition: transform 0.7s var(--ease), color 0.4s;
 }
@@ -356,7 +356,7 @@
   position: absolute;
   inset: 0 0 -36px;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(10, 10, 9, 0.6), rgba(10, 10, 9, 0));
+  background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.6), rgba(var(--bg-rgb), 0));
   pointer-events: none;
   transition: opacity 0.4s;
 }

@@ -1,0 +1,83 @@
+/* Aperture theme toggle (in the nav). Colours follow the nav text colour. */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  color: var(--nav-fg, var(--paper));
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.tt-aperture {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  transition: transform 0.9s var(--ease);
+}
+
+/* the whole lens turns a little each time it changes */
+.theme-toggle.is-light .tt-aperture {
+  transform: rotate(-60deg);
+}
+
+/* the blades: dark gunmetal in both themes, like a real lens */
+.tt-barrel {
+  fill: #23211e;
+}
+
+.tt-hole {
+  filter: drop-shadow(0 0 2px rgba(255, 196, 120, 0.7));
+}
+
+.tt-glow {
+  mix-blend-mode: screen;
+  filter: blur(1.4px);
+  pointer-events: none;
+}
+
+.tt-seams {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.tt-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.tt-f {
+  min-width: 3.6em;
+  text-align: left;
+  opacity: 0.8;
+}
+
+.theme-toggle:hover .tt-f {
+  opacity: 1;
+}
+
+.theme-toggle:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* phones: just the aperture */
+@media (max-width: 899px) {
+  .tt-f {
+    display: none;
+  }
+  .theme-toggle {
+    padding: 4px;
+  }
+  .tt-aperture {
+    width: 28px;
+    height: 28px;
+  }
+}

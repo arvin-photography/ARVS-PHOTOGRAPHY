@@ -79,7 +79,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgba(237, 231, 219, 0.22);
+  color: rgba(var(--fg-rgb), 0.22);
 }
 
 .field input:focus,
@@ -204,7 +204,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(255, 61, 31, 0.6), rgba(237, 231, 219, 0.08) 35%, rgba(237, 231, 219, 0.06) 70%, rgba(255, 181, 156, 0.35));
+  background: linear-gradient(140deg, rgba(255, 61, 31, 0.6), rgba(var(--fg-rgb), 0.08) 35%, rgba(var(--fg-rgb), 0.06) 70%, rgba(255, 181, 156, 0.35));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -248,7 +248,7 @@
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: rgba(237, 231, 219, 0.88);
+  color: rgba(var(--fg-rgb), 0.88);
   margin: 0 0 2px;
 }
 
@@ -258,8 +258,8 @@
 
 .contact .field input,
 .contact .field textarea {
-  background: rgba(237, 231, 219, 0.035);
-  border: 1px solid rgba(237, 231, 219, 0.14);
+  background: rgba(var(--fg-rgb), 0.035);
+  border: 1px solid rgba(var(--fg-rgb), 0.14);
   border-radius: 12px;
   padding: 14px 16px;
   font-size: 16px;
@@ -273,19 +273,19 @@
 
 .contact .field input:hover,
 .contact .field textarea:hover {
-  border-color: rgba(237, 231, 219, 0.28);
+  border-color: rgba(var(--fg-rgb), 0.28);
 }
 
 .contact .field input:focus,
 .contact .field textarea:focus {
-  border-color: rgba(237, 231, 219, 0.65);
-  background: rgba(237, 231, 219, 0.06);
+  border-color: rgba(var(--fg-rgb), 0.65);
+  background: rgba(var(--fg-rgb), 0.06);
   box-shadow: 0 0 0 4px rgba(255, 61, 31, 0.14);
 }
 
 .contact .field input::placeholder,
 .contact .field textarea::placeholder {
-  color: rgba(237, 231, 219, 0.28);
+  color: rgba(var(--fg-rgb), 0.28);
 }
 
 .contact .field.has-err input,
@@ -305,7 +305,7 @@
   letter-spacing: 0;
   text-transform: none;
   padding: 9px 16px;
-  border-color: rgba(237, 231, 219, 0.16);
+  border-color: rgba(var(--fg-rgb), 0.16);
 }
 
 .contact .field .chip.is-on {
@@ -327,7 +327,7 @@
   font-family: var(--sans);
   font-size: 13px;
   letter-spacing: 0;
-  color: rgba(237, 231, 219, 0.5);
+  color: rgba(var(--fg-rgb), 0.5);
 }
 
 .contact .form-status.error {

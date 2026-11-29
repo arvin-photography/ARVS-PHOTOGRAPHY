@@ -1,6 +1,7 @@
 // Base styles must be imported first: every component stylesheet builds on them,
 // and Vite emits CSS in import order.
 import './styles/base.css';
+import './styles/daylight.css';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { initLenis } from './lib/scroll';

@@ -7,6 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#0a0a09" />
+    <!-- Darkroom is the default; a visitor who picked Daylight gets it before the first paint (src/lib/theme.js) -->
+    <script>
+      try {
+        if (localStorage.getItem('arv-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2ede3');
+        }
+      } catch (e) {}
+    </script>
     <!-- the BRAND / NAME / ROLE placeholders are filled from src/content/profile.json (vite.config.js) -->
     <meta name="description" content="%BRAND% — %NAME%, %ROLE%. Portraits, landscapes and editorial work." />
     <title>%BRAND% — %NAME%</title>

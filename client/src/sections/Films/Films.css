@@ -103,7 +103,7 @@
   right: 16px;
   padding: 7px 11px;
   border-radius: 999px;
-  background: rgba(10, 10, 9, 0.6);
+  background: rgba(var(--bg-rgb), 0.6);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--mono);
@@ -122,8 +122,8 @@
   width: clamp(64px, 6vw, 92px);
   height: clamp(64px, 6vw, 92px);
   border-radius: 50%;
-  background: rgba(237, 231, 219, 0.14);
-  border: 1px solid rgba(237, 231, 219, 0.5);
+  background: rgba(var(--fg-rgb), 0.14);
+  border: 1px solid rgba(var(--fg-rgb), 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--paper);
@@ -167,7 +167,7 @@
   flex: 1;
   height: 3px;
   border-radius: 3px;
-  background: rgba(237, 231, 219, 0.28);
+  background: rgba(var(--fg-rgb), 0.28);
 }
 
 .reel-track i {

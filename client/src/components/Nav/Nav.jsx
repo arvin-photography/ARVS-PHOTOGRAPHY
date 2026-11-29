@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sound } from '../../lib/sound';
 import { getLenis, scrollToTarget } from '../../lib/scroll';
 import { profile, videos } from '../../data/content';
+import ThemeToggle from '../ThemeToggle/ThemeToggle';
 import './Nav.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -123,6 +124,7 @@ export default function Nav() {
           ))}
         </nav>
         <div className="nav-right">
+          <ThemeToggle />
           <button className={`nav-sound ${on ? 'is-on' : ''}`} onClick={() => sound.toggle()} aria-pressed={on} aria-label={`Shutter sound ${on ? 'on' : 'off'}`} title={`Shutter sound: ${on ? 'on' : 'off'}`}>
             <span className="bars" aria-hidden="true">
               <i />

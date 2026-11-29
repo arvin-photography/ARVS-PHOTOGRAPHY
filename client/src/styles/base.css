@@ -1,22 +1,80 @@
 /* Design tokens, reset and shared helpers (loaded first). */
 
+/* Two themes. "Darkroom" (default): ink page, paper type. "Daylight": the same tokens
+   swapped. --ink is always the page colour and --paper the main type colour, so every
+   section follows; --fg-rgb / --bg-rgb are the same colours for rgba() transparency. */
 :root {
   --ink: #0a0a09;
   --ink-2: #141311;
   --paper: #ede7db;
   --paper-2: #f6f2ea;
-  --muted: rgba(237, 231, 219, 0.56);
-  --line: rgba(237, 231, 219, 0.14);
+  --fg-rgb: 237, 231, 219;
+  --bg-rgb: 10, 10, 9;
+  --muted: rgba(var(--fg-rgb), 0.56);
+  --line: rgba(var(--fg-rgb), 0.14);
   --red: #ff3d1f;
   --pencil: #d8321c;
   --amber: #f0a43a;
   --lcd: #a8ff7c;
   --ok: #7dffa8;
+  color-scheme: dark;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --gut: clamp(18px, 5vw, 80px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Daylight: warm photo-paper page, ink type, the same red (a touch deeper for contrast) */
+:root[data-theme='light'] {
+  --ink: #f2ede3;
+  --ink-2: #e8e1d5;
+  --paper: #161512;
+  --fg-rgb: 22, 21, 18;
+  --bg-rgb: 242, 237, 227;
+  --muted: rgba(var(--fg-rgb), 0.62);
+  --line: rgba(var(--fg-rgb), 0.16);
+  --red: #e2361b;
+  --amber: #a8620d;
+  --ok: #1f9d55;
+  color-scheme: light;
+}
+
+/* Camera hardware stays dark in both themes: film strips, the viewfinder, video screens,
+   the contact sheet (its own printed-paper colours were designed on these tokens),
+   the photo / video viewers and the shutter preloader. They get the darkroom tokens back. */
+:root[data-theme='light'] :is(.film, .vf, .reel-screen, .lightbox, .viewer, .seq-skip, .preloader, .sheet) {
+  --ink: #0a0a09;
+  --ink-2: #141311;
+  --paper: #ede7db;
+  --fg-rgb: 237, 231, 219;
+  --bg-rgb: 10, 10, 9;
+  --muted: rgba(var(--fg-rgb), 0.56);
+  --line: rgba(var(--fg-rgb), 0.14);
+  --red: #ff3d1f;
+  --amber: #f0a43a;
+  --ok: #7dffa8;
+}
+
+/* Switching theme: the new one opens out of the aperture toggle like light through a lens
+   (View Transitions; browsers without it just switch instantly). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-aperture 0.95s cubic-bezier(0.22, 0.8, 0.12, 1) both;
+}
+
+@keyframes theme-aperture {
+  from {
+    clip-path: circle(0 at var(--vt-x, 90%) var(--vt-y, 40px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 90%) var(--vt-y, 40px));
+  }
 }
 
 *,
@@ -211,14 +269,14 @@ html.lenis body {
 }
 
 .btn-ghost {
-  border: 1px solid rgba(237, 231, 219, 0.28);
-  background: rgba(10, 10, 9, 0.35);
+  border: 1px solid rgba(var(--fg-rgb), 0.28);
+  background: rgba(var(--bg-rgb), 0.35);
   color: var(--paper);
 }
 
 .btn-ghost:hover {
   border-color: var(--paper);
-  background: rgba(237, 231, 219, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
 }
 
 :root {

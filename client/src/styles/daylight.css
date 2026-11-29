@@ -1,0 +1,56 @@
+/* Daylight theme: the few places that need more than the token swap in base.css.
+   Everything is scoped to :root[data-theme='light'], so Darkroom (default) is untouched. */
+
+/* — opening: a bright photo-studio backdrop (a seamless paper sweep) — */
+:root[data-theme='light'] .seq {
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 60% 55% at 50% 58%, rgba(255, 92, 51, 0.07), transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 46%, #fdfbf7 0%, #e9e2d6 72%);
+}
+
+/* masthead lettering: ink fading to warm grey (was paper fading to grey) */
+:root[data-theme='light'] .hero-word .ch {
+  background-image: linear-gradient(180deg, var(--paper) 55%, #5b554b 100%);
+}
+
+/* the story's small labels sit over light paper now: a light halo instead of a dark one */
+:root[data-theme='light'] :is(.chapters, .seq-hud, .note-2) {
+  text-shadow: 0 0 12px rgba(var(--bg-rgb), 0.95), 0 0 2px rgba(var(--bg-rgb), 0.9);
+}
+
+/* developed print on a pale darkroom bench */
+:root[data-theme='light'] .dev {
+  background-color: #e9e2d6;
+  background-image: var(--grain), radial-gradient(ellipse at 30% 50%, #fffdf8, transparent 62%);
+}
+
+:root[data-theme='light'] .paper {
+  background: #fffdf9;
+  box-shadow: 0 40px 80px -26px rgba(60, 45, 30, 0.38), 0 0 0 1px rgba(60, 45, 30, 0.08);
+}
+
+/* — contact: a paper card instead of a dark one — */
+:root[data-theme='light'] .contact-title em {
+  background-image: linear-gradient(90deg, var(--paper) 0%, #b8381c 50%, var(--red) 100%);
+}
+
+:root[data-theme='light'] .contact-card {
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f3ea 100%);
+  box-shadow: 0 50px 110px -60px rgba(60, 45, 30, 0.45);
+}
+
+:root[data-theme='light'] .contact .field small,
+:root[data-theme='light'] .contact .form-status.error {
+  color: #c2321a;
+}
+
+/* — film frames, players and the contact sheet keep their real-world darkness; give
+     them a softer shadow on paper — */
+:root[data-theme='light'] .film {
+  box-shadow: 0 30px 60px -32px rgba(40, 30, 20, 0.55);
+}
+
+:root[data-theme='light'] .reel-screen {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 40px 80px -44px rgba(40, 30, 20, 0.6);
+}

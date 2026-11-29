@@ -36,7 +36,7 @@
 .mq-track span.it {
   font-style: italic;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(237, 231, 219, 0.7);
+  -webkit-text-stroke: 1px rgba(var(--fg-rgb), 0.7);
 }
 
 .mq-track i {
