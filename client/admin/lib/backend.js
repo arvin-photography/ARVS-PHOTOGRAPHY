@@ -98,16 +98,16 @@ export function signInWithGitHub() {
 }
 
 /* ---------- GitHub (live site) ---------- */
-export function githubBackend(token) {
-  const repo = `/repos/${REPO}`;
-  const call = async (path, { method = 'GET', body, accept } = {}) => {
+// One GitHub API request. Without a token it still reads public repositories (used on this computer).
+function makeCall(token) {
+  return async (path, { method = 'GET', body, accept, response = false } = {}) => {
     let r;
     try {
       r = await fetch(`${API}${path}`, {
         method,
         cache: 'no-store',
         headers: {
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           Accept: accept || 'application/vnd.github+json',
           'X-GitHub-Api-Version': '2022-11-28',
           ...(body ? { 'Content-Type': 'application/json' } : {}),
@@ -127,8 +127,52 @@ export function githubBackend(token) {
       if (r.status === 401) throw new EditorError('Your sign-in has expired. Please sign in again.', { status: 401, code: 'auth' });
       throw new EditorError(msg, { status: r.status });
     }
+    if (response) return r;
     return accept === RAW ? r.blob() : r.json();
   };
+}
+
+/* ---------- storage: how much space the repository uses ---------- */
+// Photos, videos, fonts and 3D models barely compress; code and text shrink to roughly a third
+// in git's storage. Used to estimate how much of GitHub's number is old versions in the history.
+const BINARY = /\.(jpe?g|png|webp|avif|gif|heic|tiff?|bmp|ico|glb|blend|bin|ktx2|hdr|exr|mp4|webm|mov|m4v|mp3|wav|woff2?|ttf|otf|zip|pdf)$/i;
+const TEXT_RATIO = 0.3;
+export const STORAGE_LIMIT = 1024 ** 3; // GitHub's recommended maximum for a repository (1 GB)
+
+async function readStorage(call) {
+  const repo = `/repos/${REPO}`;
+  const [info, ref, commits] = await Promise.all([
+    call(repo),
+    call(`${repo}/git/ref/heads/${BRANCH}`),
+    call(`${repo}/commits?sha=${BRANCH}&per_page=1`, { response: true }),
+  ]);
+  const head = await call(`${repo}/git/commits/${ref.object.sha}`);
+  const tree = await call(`${repo}/git/trees/${head.tree.sha}?recursive=1`);
+
+  const seen = new Set(); // the same file in two places is stored once
+  let photos = 0;
+  let current = 0;
+  for (const f of tree.tree) {
+    if (f.type !== 'blob') continue;
+    if (f.path.startsWith('client/public/images/')) photos += f.size;
+    if (seen.has(f.sha)) continue;
+    seen.add(f.sha);
+    current += BINARY.test(f.path) ? f.size : f.size * TEXT_RATIO;
+  }
+  const total = info.size * 1024; // GitHub reports kilobytes
+  const last = (commits.headers.get('Link') || '').match(/[?&]page=(\d+)>;\s*rel="last"/);
+  return {
+    total,
+    photos,
+    history: Math.max(0, total - current),
+    versions: last ? Number(last[1]) : (await commits.json()).length,
+  };
+}
+
+/* ---------- GitHub (live site) ---------- */
+export function githubBackend(token) {
+  const repo = `/repos/${REPO}`;
+  const call = makeCall(token);
 
   return {
     mode: 'github',
@@ -204,6 +248,23 @@ export function githubBackend(token) {
       for (const [key, text] of Object.entries(changed)) newShas[key] = await gitBlobSha(text);
       return { shas: newShas };
     },
+    storage: () => readStorage(call),
+    // Clean up: replace the whole history with ONE fresh version holding exactly the current
+    // files. Photos that were replaced or deleted are no longer part of the site's history, so
+    // GitHub frees their space during its regular maintenance. The website itself is unchanged.
+    async cleanHistory() {
+      const ref = await call(`${repo}/git/ref/heads/${BRANCH}`);
+      const headSha = ref.object.sha;
+      const head = await call(`${repo}/git/commits/${headSha}`);
+      const fresh = await call(`${repo}/git/commits`, {
+        method: 'POST',
+        body: { message: 'Clean up: fresh history (old photo versions removed)', tree: head.tree.sha, parents: [] },
+      });
+      // someone published in the meantime: stop, so their change isn't lost
+      const again = await call(`${repo}/git/ref/heads/${BRANCH}`);
+      if (again.object.sha !== headSha) throw new EditorError('The site was just changed somewhere else. Wait a moment and try the clean-up again.', { code: 'moved' });
+      await call(`${repo}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: fresh.sha, force: true } });
+    },
     // photos that are already in the repository but not on the live site yet (deploy pending)
     async fetchImage(urlPath) {
       const blob = await call(`${repo}/contents/${encodePath(`client/public${urlPath}`)}?ref=${BRANCH}`, { accept: RAW });
@@ -242,5 +303,8 @@ export function localBackend() {
       return { shas: {} };
     },
     fetchImage: null,
+    // read-only here: the numbers come from GitHub's public API, the clean-up needs the live editor
+    storage: () => readStorage(makeCall(null)),
+    cleanHistory: null,
   };
 }

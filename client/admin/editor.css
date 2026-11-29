@@ -2328,3 +2328,231 @@ img {
   font: 600 13.5px var(--sans);
   color: var(--ok);
 }
+
+/* ───────────────────────── storage (sidebar card + window) ───────────────────────── */
+.ed-storage {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ed-line);
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.ed-storage:hover {
+  background: rgba(237, 231, 219, 0.05);
+  border-color: rgba(237, 231, 219, 0.2);
+}
+
+.ed-storage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font: 400 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+
+.ed-storage-head strong {
+  font: 600 13.5px/1 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--paper);
+}
+
+.ed-storage small {
+  font-size: 12px;
+  color: var(--ed-muted);
+}
+
+.ed-storage-bar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(237, 231, 219, 0.1);
+  overflow: hidden;
+}
+
+.ed-storage-bar.is-big {
+  height: 10px;
+  margin: 10px 0 20px;
+}
+
+.ed-storage-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok);
+  transition: width 0.6s ease;
+}
+
+.ed-storage-bar.is-high i {
+  background: var(--amber);
+}
+
+.ed-storage-bar.is-full i {
+  background: var(--red);
+}
+
+.ed-storage-box {
+  width: min(600px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+.ed-storage-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ed-storage-big strong {
+  font: 400 44px/1 var(--serif);
+}
+
+.ed-storage-big span {
+  color: var(--ed-muted);
+}
+
+.ed-storage-rows {
+  margin: 0;
+  border-top: 1px solid var(--ed-line);
+}
+
+.ed-storage-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--ed-line);
+  font-size: 14px;
+}
+
+.ed-storage-rows dt {
+  color: var(--ed-muted);
+}
+
+.ed-storage-rows dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ed-modal-box p.ed-storage-note {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 24px;
+  font-size: 13px;
+}
+
+.ed-storage-note .ed-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ed-storage-clean {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(237, 231, 219, 0.04);
+  border: 1px solid var(--ed-line);
+}
+
+.ed-storage-clean h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font: 600 16px/1.2 var(--sans);
+}
+
+.ed-storage-clean h3 em {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(237, 231, 219, 0.08);
+  font: 400 10px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+
+.ed-storage-clean h3 em.is-rec {
+  background: rgba(240, 164, 58, 0.16);
+  color: var(--amber);
+}
+
+.ed-storage-clean ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(237, 231, 219, 0.82);
+}
+
+.ed-storage-clean li {
+  margin: 4px 0;
+}
+
+.ed-modal-box p.ed-storage-why {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--amber);
+}
+
+.ed-modal-box p.ed-storage-done {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--paper);
+}
+
+.ed-storage-done .ed-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+.ed-storage-agree {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.ed-storage-agree input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.ed-btn.is-danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.ed-btn.is-danger:not(:disabled):hover {
+  background: #ff5a40;
+}
+
+@media (max-width: 900px) {
+  /* in the phone strip: a compact chip after the section tabs */
+  .ed-storage {
+    flex: none;
+    min-width: 130px;
+    margin: 0;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .ed-storage small {
+    display: none;
+  }
+}

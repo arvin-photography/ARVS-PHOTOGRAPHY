@@ -143,6 +143,8 @@ If you've verified your own domain in Resend, you can also set `CONTACT_FROM_EMA
 - **Changes aren't instant:** a change is live after Vercel finishes rebuilding, which you can see under **Vercel → Deployments**.
 - **If Publish says the site was changed somewhere else:** another device or tab published in the meantime. Choose **Load the latest version** (drops your unpublished edits) or **Publish mine anyway**.
 - **Mistakes:** every Publish is a commit, so earlier versions can be restored from the repository's history on GitHub.
+- **Storage:** the **Storage** card at the bottom of the left menu shows how much space the site uses out of GitHub's comfortable 1 GB. Every photo ever published stays in the history, even after it's replaced or deleted, so the number grows over time. Click the card for details.
+- **Clean up old photos** (in the Storage window): removes replaced and deleted photos from the history to free up space. The website stays exactly as it is, but the list of past versions is cleared, so older versions can't be restored afterwards. GitHub frees the space during its regular maintenance, so the number can take a few days to go down. It's only worth doing when the window says **Recommended**.
 
 ## Optional: your own domain
 
@@ -170,4 +172,5 @@ Open **http://localhost:5173/admin/**. It works the same as online, but **Save**
 | Editor says the GitHub account "can't edit this website" | The signed-in account doesn't have write access to the repository (step 3, "Who can edit"). Click your picture at the top right to sign out, then sign in with the owner's account. |
 | "Your browser blocked the sign-in window" | Allow pop-ups for the site (icon at the right of the address bar), then click Sign in again. |
 | Contact form says "The form is not connected yet" | Step 4: `RESEND_API_KEY` / `CONTACT_TO_EMAIL` are missing, or you didn't redeploy. |
+| After the owner used **Clean up old photos**, `git pull` says "refusing to merge unrelated histories" or `git push` is rejected | The history on GitHub was replaced with one fresh version. Copy any code changes you haven't pushed somewhere safe, then run `git fetch origin` and `git reset --hard origin/main` (this makes your copy match GitHub exactly). Never `git push --force` your old copy: it would put all the old photos back. |
 | A new photo doesn't show | Wait for the Vercel deployment to finish. If the build failed, open it in Vercel → Deployments to see why (e.g. an unreadable file). |

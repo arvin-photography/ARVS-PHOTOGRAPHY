@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Icon from './components/Icon';
+import Storage from './components/Storage';
 import { EditorContext } from './components/Editable';
 import { IS_LOCAL } from './lib/config';
 import { githubBackend, localBackend, signInWithGitHub, storeToken, storedToken } from './lib/backend';
@@ -357,6 +358,7 @@ export default function App() {
               </li>
             </ul>
           </div>
+          <Storage backend={backend} dirty={dirty} toast={toast} />
         </nav>
 
         <main className="ed-main" ref={main}>
