@@ -48,6 +48,7 @@ export const profile = {
   portraitRatio,
   // where tall photos get cropped (viewfinder, camera screen): keep the top, where faces are
   portraitPosition: portraitPhotoRatio < 1.2 ? '50% 22%' : '50% 50%',
+  portraitFocusY: portraitPhotoRatio < 1.2 ? 0.22 : 0.5, // same point, as a fraction (zooms aim here)
   portraitTall: portraitPhotoRatio < 1.2,
   // blurred + negative versions for the viewfinder / "develop" effect, generated at build
   portraitBlur: '/images/gen/portrait-blur.webp',

@@ -108,15 +108,26 @@ export default function Hero({ introPlay }) {
           const vh = window.innerHeight;
           const w = print.offsetWidth;
           const h = print.offsetHeight;
+          const iw = printImg.offsetWidth;
+          const ih = printImg.offsetHeight;
+          // where the zoom aims: the face (upper part) on tall portraits, the middle otherwise
+          const focusY = profile.portraitFocusY ?? 0.5;
           let s;
           let tx = vw / 2;
-          let ty = vh / 2;
+          let ty;
           if (tall) {
-            s = vfFrame.offsetWidth / printImg.offsetWidth;
+            s = vfFrame.offsetWidth / iw;
             tx = vfFrame.offsetLeft + vfFrame.offsetWidth / 2;
-            ty = vfFrame.offsetTop + vfFrame.offsetHeight / 2;
+            // line the photo up with exactly what the viewfinder showed (its crop keeps
+            // the face), so nothing jumps when the shutter fires
+            const H = ih * s;
+            ty = vfFrame.offsetTop - Math.max(0, H - vfFrame.offsetHeight) * focusY + H / 2;
           } else {
-            s = Math.max(vw / printImg.offsetWidth, vh / printImg.offsetHeight) * 1.02;
+            s = Math.max(vw / iw, vh / ih) * 1.02;
+            // aim at the face, but never leave a gap: the photo still covers the screen
+            const H = ih * s;
+            const top = Math.min(0, Math.max(vh - H, vh / 2 - focusY * H));
+            ty = top + H / 2;
           }
           const cx = print.offsetLeft + w / 2;
           const cy = print.offsetTop + h / 2;
